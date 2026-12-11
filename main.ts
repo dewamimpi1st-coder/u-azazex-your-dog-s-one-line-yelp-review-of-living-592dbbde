@@ -6,10 +6,24 @@
 import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const review =
-  "4 stars: He locks the bin like I once ate a whole rotisserie chicken " +
-  "(allegedly), but every thunderstorm he builds me a pillow fort and " +
-  "sits in it first. Loyal customer.";
+function reviewParts(): string[] {
+  const opening =
+    "4 stars: He locks the bin like I once ate a whole rotisserie chicken ";
+  const middle =
+    "(allegedly), but every thunderstorm he builds me a pillow fort and ";
+  const closing = "sits in it first. Loyal customer.";
+  return [opening, middle, closing];
+}
+
+function buildReview(): string {
+  let assembled = "";
+  for (const part of reviewParts()) {
+    assembled += part;
+  }
+  return assembled;
+}
+
+const review = buildReview();
 
 function outputDirectory() {
   const fromEnvironment = process.env.MAKEFUN_OUTPUT_DIR;
@@ -19,8 +33,7 @@ function outputDirectory() {
   return "/output";
 }
 
-function writeReview() {
-  const directory = outputDirectory();
+function prepareTarget(directory: string): string {
   mkdirSync(directory, { recursive: true });
   const target = join(directory, "entry.txt");
   if (existsSync(target)) {
@@ -28,7 +41,17 @@ function writeReview() {
     // this run can always replace it instead of failing on permissions.
     unlinkSync(target);
   }
-  writeFileSync(target, review + "\n", { encoding: "utf8", mode: 0o644 });
+  return target;
+}
+
+function writeReview() {
+  const target = prepareTarget(outputDirectory());
+  const lines = [review];
+  let payload = "";
+  for (const line of lines) {
+    payload += line + "\n";
+  }
+  writeFileSync(target, payload, { encoding: "utf8", mode: 0o644 });
 }
 
 writeReview();
